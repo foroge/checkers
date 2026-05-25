@@ -1,0 +1,127 @@
+<UserControl x:Class="CheckersGame.Views.Controls.BoardControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="20"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <UniformGrid Grid.Row="0" Grid.Column="0" Rows="8" Columns="1">
+            <TextBlock Text="8" Style="{StaticResource CoordLabel}"/>
+            <TextBlock Text="7" Style="{StaticResource CoordLabel}"/>
+            <TextBlock Text="6" Style="{StaticResource CoordLabel}"/>
+            <TextBlock Text="5" Style="{StaticResource CoordLabel}"/>
+            <TextBlock Text="4" Style="{StaticResource CoordLabel}"/>
+            <TextBlock Text="3" Style="{StaticResource CoordLabel}"/>
+            <TextBlock Text="2" Style="{StaticResource CoordLabel}"/>
+            <TextBlock Text="1" Style="{StaticResource CoordLabel}"/>
+        </UniformGrid>
+
+        <UniformGrid Grid.Row="1" Grid.Column="1" Rows="1" Columns="8">
+            <TextBlock Text="A" Style="{StaticResource CoordLabel}"/>
+            <TextBlock Text="B" Style="{StaticResource CoordLabel}"/>
+            <TextBlock Text="C" Style="{StaticResource CoordLabel}"/>
+            <TextBlock Text="D" Style="{StaticResource CoordLabel}"/>
+            <TextBlock Text="E" Style="{StaticResource CoordLabel}"/>
+            <TextBlock Text="F" Style="{StaticResource CoordLabel}"/>
+            <TextBlock Text="G" Style="{StaticResource CoordLabel}"/>
+            <TextBlock Text="H" Style="{StaticResource CoordLabel}"/>
+        </UniformGrid>
+
+        <ItemsControl Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Cells}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="8" Columns="8"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Command="{Binding ClickCommand}" Cursor="Hand"
+                            Padding="0" BorderThickness="0" Background="Transparent">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <ContentPresenter/>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <Grid>
+                            <Rectangle x:Name="Bg"         Fill="#EFEBE9"/>
+                            <Rectangle x:Name="SelOvl"     Fill="#FFD600" Opacity="0.55"  Visibility="Collapsed"/>
+                            <Rectangle x:Name="CapOvl"     Fill="#EF5350" Opacity="0.50"  Visibility="Collapsed"/>
+                            <Ellipse   x:Name="MoveDot"    Fill="#66BB6A" Opacity="0.85"
+                                       Width="16" Height="16"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Visibility="Collapsed"/>
+                            <Grid x:Name="PieceGrid" Margin="5" Visibility="Collapsed">
+                                <Ellipse Fill="#30000000" Margin="2,3,-2,-3"/>
+                                <Ellipse x:Name="PBody" StrokeThickness="1.5">
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush GradientOrigin="0.35,0.35">
+                                            <GradientStop Offset="0" Color="#FFFDE7"/>
+                                            <GradientStop Offset="1" Color="#F5F5DC"/>
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                    <Ellipse.Stroke>
+                                        <SolidColorBrush Color="#B4975A"/>
+                                    </Ellipse.Stroke>
+                                </Ellipse>
+                                <Ellipse Width="10" Height="5" Fill="#40FFFFFF"
+                                         HorizontalAlignment="Center" VerticalAlignment="Top"
+                                         Margin="0,6,0,0"/>
+                                <TextBlock x:Name="Crown" Text="♛"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           FontSize="20" FontWeight="Bold"
+                                           Foreground="#5D4037" Visibility="Collapsed"/>
+                            </Grid>
+                        </Grid>
+                    </Button>
+
+                    <!-- Триггеры — прямой дочерний элемент DataTemplate, НЕ Button -->
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsDark}"         Value="True">
+                            <Setter TargetName="Bg"        Property="Fill"       Value="#795548"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsSelected}"     Value="True">
+                            <Setter TargetName="SelOvl"    Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsAvailableMove}" Value="True">
+                            <Setter TargetName="MoveDot"   Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsCaptureMove}"  Value="True">
+                            <Setter TargetName="CapOvl"    Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding HasPiece}"       Value="True">
+                            <Setter TargetName="PieceGrid" Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        <!-- Чёрная шашка -->
+                        <DataTrigger Binding="{Binding IsWhitePiece}"   Value="False">
+                            <Setter TargetName="PBody" Property="Fill">
+                                <Setter.Value>
+                                    <RadialGradientBrush GradientOrigin="0.35,0.35">
+                                        <GradientStop Offset="0" Color="#5D4037"/>
+                                        <GradientStop Offset="1" Color="#1A1A1A"/>
+                                    </RadialGradientBrush>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter TargetName="PBody" Property="Stroke">
+                                <Setter.Value><SolidColorBrush Color="#3E2723"/></Setter.Value>
+                            </Setter>
+                            <Setter TargetName="Crown" Property="Foreground" Value="#FFD600"/>
+                        </DataTrigger>
+                        <!-- Дамка -->
+                        <DataTrigger Binding="{Binding IsKing}"         Value="True">
+                            <Setter TargetName="Crown"     Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Grid.Row="0" Grid.Column="1"
+                BorderBrush="#3E2723" BorderThickness="2" IsHitTestVisible="False"/>
+    </Grid>
+</UserControl>
